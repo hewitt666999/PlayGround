@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#060d16" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23060d16'/%3E%3Cpath d='M13.5 3L5.5 13h5.2l-1 7.5 8-10h-5.4z' fill='%23ff7a2f'/%3E%3C/svg%3E" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="description" content="Rivals Arena — a 3D Overwatch-style 1v1 hero shooter. Pick Ember or Warden and battle an AI rival in a neon floating arena." />
+    <title>Rivals Arena — 1v1 Hero Shooter</title>
+  </head>
+  <body>
+    <!-- Icon sprite -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-pulse" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-blink" viewBox="0 0 24 24"><path d="M3 5l7 7-7 7M11 5l7 7-7 7M19 5l2 2-2 2M19 15l2 2-2 2"/></symbol>
+        <symbol id="i-grenade" viewBox="0 0 24 24"><circle cx="11" cy="14" r="6.5"/><path d="M11 7.5V4.5M8 4.5h6M17 8l3-3M15 15l2 2M7 15l-2 2"/></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.6 4.6L7 7M17 17l2.4 2.4M19.4 4.6L17 7M7 17l-2.4 2.4"/></symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.8l8 3v6.3c0 4.8-3.8 8-8 9.1-4.2-1.1-8-4.3-8-9.1V5.8z"/><path d="M12 8v7M8.5 11.5h7"/></symbol>
+        <symbol id="i-slam" viewBox="0 0 24 24"><path d="M12 2.5v10M7 8.5l5 5 5-5"/><path d="M4 20.5h16M6.5 17.2h11"/></symbol>
+        <symbol id="i-meteor" viewBox="0 0 24 24"><path d="M3 3l7 7M8 2l5 5M2 8l5 5"/><circle cx="15.5" cy="15.5" r="4.8"/><path d="M15.5 13v5M13 15.5h5"/></symbol>
+        <symbol id="i-reload" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20.5 3.5v5.2h-5.2"/></symbol>
+        <symbol id="i-jump" viewBox="0 0 24 24"><path d="M12 20V4M6 10l6-6 6 6"/></symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 4.5v15M16 4.5v15"/></symbol>
+        <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3.5 9v6h4.2l5.3 4.2V4.8L7.7 9z"/><path d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/></symbol>
+        <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3.5 9v6h4.2l5.3 4.2V4.8L7.7 9z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></symbol>
+        <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.2a2.9 2.9 0 1 1 4.2 2.6c-1 .5-1.4 1.1-1.4 2.2"/><circle cx="12" cy="17.3" r=".8" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+        <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2.5L4.5 13.5h6.2l-1.2 8 9.5-11.5h-6.4z"/></symbol>
+        <symbol id="i-helmet-ember" viewBox="0 0 48 48"><path d="M24 6c9 0 15 6.5 15 15v7l-6 8-4-2h-10l-4 2-6-8v-7c0-8.5 6-15 15-15z"/><path d="M11.5 24.5l12.5 4 12.5-4M24 25v9"/><path d="M32 7l5-3-2 7M16 7l-5-3 2 7"/></symbol>
+        <symbol id="i-helmet-warden" viewBox="0 0 48 48"><path d="M11 15l6-8h14l6 8 3 15-6 9H14l-6-9z"/><path d="M15 21h18v7H15z"/><path d="M24 8v13M20 34h8"/></symbol>
+      </defs>
+    </svg>
+
+    <div id="app">
+      <canvas id="scene" aria-label="Rivals Arena 3D battlefield"></canvas>
+      <div id="vignette"></div>
+      <div id="dmg-vignette"></div>
+      <div id="heal-vignette"></div>
+      <div id="ult-vignette"></div>
+
+      <!-- ============================ LANDING / HERO SELECT ============================ -->
+      <section id="landing" class="screen" aria-label="Hero select">
+        <header class="topbar">
+          <div class="brand">
+            <div class="brand-mark"><svg><use href="#i-bolt" /></svg></div>
+            <div class="brand-text">RIVALS <b>ARENA</b></div>
+          </div>
+          <div class="top-meta"><i class="live-dot"></i> SEASON 01 <span>//</span> 1V1 HERO DUEL</div>
+          <div class="top-actions">
+            <button id="sound-btn" class="icon-btn" aria-label="Toggle sound"><svg><use href="#i-sound" /></svg></button>
+            <button id="help-btn" class="icon-btn" aria-label="How to play"><svg><use href="#i-help" /></svg></button>
+          </div>
+        </header>
+
+        <div class="landing-head">
+          <div class="eyebrow"><span></span> CHOOSE YOUR CHALLENGER <span></span></div>
+          <h1><span class="t-rivals">RIVALS</span><span class="t-arena">ARENA</span></h1>
+          <p class="subhead">TWO HEROES. ONE ARENA. NO BACKUP.</p>
+        </div>
+
+        <div class="vs-badge" aria-hidden="true"><span>VS</span></div>
+
+        <!-- Ember card -->
+        <aside class="hero-card ember selected" data-hero="ember" role="button" tabindex="0" aria-label="Select Ember, duelist">
+          <div class="card-glow"></div>
+          <div class="card-head">
+            <span class="hero-role">DUELIST</span>
+            <span class="hero-num">01 / <b>EMBER</b></span>
+          </div>
+          <h2 class="hero-name">EMBER</h2>
+          <p class="hero-tag">High-mobility skirmisher</p>
+
+          <div class="hero-stats">
+            <div class="stat"><span>DAMAGE</span><div class="stat-bar"><i style="width: 70%"></i></div><b>7</b></div>
+            <div class="stat"><span>MOBILITY</span><div class="stat-bar"><i style="width: 94%"></i></div><b>9</b></div>
+            <div class="stat"><span>ARMOR</span><div class="stat-bar"><i style="width: 50%"></i></div><b>5</b></div>
+          </div>
+
+          <div class="abilities">
+            <div class="ability-row">
+              <div class="ab-ico"><svg><use href="#i-pulse" /></svg></div>
+              <div class="ab-copy"><b>PULSE REPEATER</b><span>Rapid-fire hitscan blaster · 32 rounds</span></div>
+              <kbd>LMB</kbd>
+            </div>
+            <div class="ability-row">
+              <div class="ab-ico"><svg><use href="#i-blink" /></svg></div>
+              <div class="ab-copy"><b>BLINK</b><span>Dash through danger in an instant</span></div>
+              <kbd>SHIFT</kbd>
+            </div>
+            <div class="ability-row">
+              <div class="ab-ico"><svg><use href="#i-grenade" /></svg></div>
+              <div class="ab-copy"><b>ARC GRENADE</b><span>Lobbed explosive with splash damage</span></div>
+              <kbd>E</kbd>
+            </div>
+            <div class="ability-row ultimate">
+              <div class="ab-ico"><svg><use href="#i-sun" /></svg></div>
+              <div class="ab-copy"><b>SOLAR OVERDRIVE</b><span>Overclock fire rate &amp; damage · 4 seconds</span></div>
+              <kbd>Q</kbd>
+            </div>
+          </div>
+          <div class="card-foot"><span class="select-indicator"><i></i> SELECTED</span><span class="hp-chip">200 HP</span></div>
+        </aside>
+
+        <!-- Warden card -->
+        <aside class="hero-card warden" data-hero="warden" role="button" tabindex="0" aria-label="Select Warden, bulwark">
+          <div class="card-glow"></div>
+          <div class="card-head">
+            <span class="hero-role">BULWARK</span>
+            <span class="hero-num">02 / <b>WARDEN</b></span>
+          </div>
+          <h2 class="hero-name">WARDEN</h2>
+          <p class="hero-tag">Armored siege specialist</p>
+
+          <div class="hero-stats">
+            <div class="stat"><span>DAMAGE</span><div class="stat-bar"><i style="width: 90%"></i></div><b>9</b></div>
+            <div class="stat"><span>MOBILITY</span><div class="stat-bar"><i style="width: 42%"></i></div><b>4</b></div>
+            <div class="stat"><span>ARMOR</span><div class="stat-bar"><i style="width: 100%"></i></div><b>10</b></div>
+          </div>
+
+          <div class="abilities">
+            <div class="ability-row">
+              <div class="ab-ico"><svg><use href="#i-meteor" /></svg></div>
+              <div class="ab-copy"><b>PLASMA MORTAR</b><span>Explosive splash projectiles · 6 shells</span></div>
+              <kbd>LMB</kbd>
+            </div>
+            <div class="ability-row">
+              <div class="ab-ico"><svg><use href="#i-shield" /></svg></div>
+              <div class="ab-copy"><b>AEGIS BARRIER</b><span>140 HP frontal energy shield</span></div>
+              <kbd>E</kbd>
+            </div>
+            <div class="ability-row">
+              <div class="ab-ico"><svg><use href="#i-slam" /></svg></div>
+              <div class="ab-copy"><b>SEISMIC SLAM</b><span>Lunge and crush nearby rivals</span></div>
+              <kbd>SHIFT</kbd>
+            </div>
+            <div class="ability-row ultimate">
+              <div class="ab-ico"><svg><use href="#i-meteor" /></svg></div>
+              <div class="ab-copy"><b>ORBITAL BARRAGE</b><span>Seven-strike orbital bombardment</span></div>
+              <kbd>Q</kbd>
+            </div>
+          </div>
+          <div class="card-foot"><span class="select-indicator"><i></i> SELECT</span><span class="hp-chip">300 HP</span></div>
+        </aside>
+
+        <div class="landing-bottom">
+          <div class="matchup"><span>YOU: <b id="m-your">EMBER</b></span><i>VS</i><span>AI RIVAL: <b id="m-rival">WARDEN</b></span></div>
+          <button id="play-btn" class="play-btn" aria-label="Play Now">
+            <span class="play-txt">PLAY NOW</span>
+            <span class="play-sub">ENTER THE ARENA</span>
+            <span class="play-arrow"><svg><use href="#i-arrow" /></svg></span>
+          </button>
+          <div class="quick-controls">
+            <span><kbd>WASD</kbd> MOVE</span><span><kbd>MOUSE</kbd> AIM</span><span><kbd>LMB</kbd> FIRE</span><span><kbd>SHIFT</kbd> / <kbd>E</kbd> ABILITIES</span><span><kbd>Q</kbd> ULTIMATE</span>
+          </div>
+        </div>
+        <div class="landing-foot"><span>OMEGA DECK</span><i></i><span>FIRST TO 3 ELIMINATIONS</span><i></i><span>60s ROUNDS</span></div>
+      </section>
+
+      <!-- ============================ IN-GAME HUD ============================ -->
+      <section id="hud" class="hidden" aria-label="Game HUD">
+        <!-- top scoreboard -->
+        <div class="hud-top">
+          <div class="score-side player">
+            <div class="hud-hero-badge ember" id="hud-player-badge"><svg><use href="#i-helmet-ember" /></svg></div>
+            <div class="score-info">
+              <span class="score-name" id="hud-player-name">EMBER</span>
+              <span class="score-label">YOU</span>
+            </div>
+            <div class="pips" id="player-pips"><i></i><i></i><i></i></div>
+          </div>
+          <div class="timer-wrap">
+            <div class="round-label" id="round-label">ROUND 1</div>
+            <div class="timer" id="timer">60</div>
+            <div class="timer-rule"></div>
+          </div>
+          <div class="score-side enemy">
+            <div class="pips" id="enemy-pips"><i></i><i></i><i></i></div>
+            <div class="score-info right">
+              <span class="score-name" id="hud-enemy-name">WARDEN</span>
+              <span class="score-label">AI RIVAL</span>
+            </div>
+            <div class="hud-hero-badge warden" id="hud-enemy-badge"><svg><use href="#i-helmet-warden" /></svg></div>
+          </div>
+        </div>
+        <div class="hud-sub"><span>FIRST TO 3</span><i></i><span>OMEGA DECK</span><i></i><span>60s ROUNDS</span></div>
+
+        <!-- enemy nameplate (projected) -->
+        <div id="enemy-plate" class="enemy-plate hidden">
+          <div class="ep-row"><span class="ep-name" id="enemy-plate-name">WARDEN</span><span class="ep-hp" id="enemy-plate-hp">300</span></div>
+          <div class="ep-bar"><div class="ep-shield" id="enemy-plate-shield"></div><div class="ep-fill" id="enemy-plate-fill"></div></div>
+          <div class="ep-ult" id="enemy-plate-ult">ULT CHARGING</div>
+        </div>
+
+        <!-- crosshair -->
+        <div id="crosshair" class="crosshair">
+          <i class="ch t"></i><i class="ch b"></i><i class="ch l"></i><i class="ch r"></i><i class="ch dot"></i>
+          <div class="hitmarker"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div id="reticle-note" class="reticle-note"></div>
+
+        <!-- top-right system buttons -->
+        <div class="hud-actions">
+          <button id="hud-sound-btn" class="hud-btn" aria-label="Toggle sound"><svg><use href="#i-sound" /></svg></button>
+          <button id="pause-btn" class="hud-btn" aria-label="Pause"><svg><use href="#i-pause" /></svg></button>
+        </div>
+
+        <!-- bottom HUD -->
+        <div class="hud-bottom">
+          <div class="player-status">
+            <div class="portrait" id="player-portrait">
+              <div class="portrait-ring"></div>
+              <svg class="portrait-ico" id="portrait-ico"><use href="#i-helmet-ember" /></svg>
+              <span class="portrait-lvl" id="portrait-lvl">01</span>
+            </div>
+            <div class="vitals">
+              <div class="vitals-top">
+                <span class="v-name" id="player-hero-name">EMBER</span>
+                <span class="hp-num"><b id="hp-num">200</b><small>/ <span id="hp-max">200</span></small></span>
+              </div>
+              <div class="hp-bar">
+                <div class="hp-fill" id="hp-fill"></div>
+                <div class="shield-fill" id="shield-fill"></div>
+              </div>
+              <div class="vitals-foot"><span id="shield-status">ARMOR INTEGRITY</span><span id="hp-pct">100%</span></div>
+            </div>
+          </div>
+
+          <div class="ult-wrap" id="ult-wrap">
+            <div class="ult-ring">
+              <svg viewBox="0 0 100 100">
+                <circle class="ult-track" cx="50" cy="50" r="42"></circle>
+                <circle class="ult-arc" id="ult-arc" cx="50" cy="50" r="42"></circle>
+              </svg>
+              <div class="ult-core" id="ult-core"><b id="ult-pct">0</b><small>%</small></div>
+            </div>
+            <div class="ult-label"><b id="ult-name">SOLAR OVERDRIVE</b><span id="ult-hint"><kbd>Q</kbd> ULTIMATE</span></div>
+          </div>
+
+          <div class="weapon-panel">
+            <div class="abilities-row" id="abilities-row">
+              <div class="ability" id="ab-shift">
+                <div class="ab-icon"><svg id="ab-shift-ico"><use href="#i-blink" /></svg><div class="ab-cd" id="ab-shift-cd"></div></div>
+                <span class="ab-key">SHIFT</span><span class="ab-name" id="ab-shift-name">BLINK</span>
+              </div>
+              <div class="ability" id="ab-e">
+                <div class="ab-icon"><svg id="ab-e-ico"><use href="#i-grenade" /></svg><div class="ab-cd" id="ab-e-cd"></div></div>
+                <span class="ab-key">E</span><span class="ab-name" id="ab-e-name">ARC GRENADE</span>
+              </div>
+              <div class="ability ult-ability" id="ab-q">
+                <div class="ab-icon"><svg><use href="#i-sun" /></svg><div class="ab-cd" id="ab-q-cd"></div></div>
+                <span class="ab-key">Q</span><span class="ab-name" id="ab-q-name">OVERDRIVE</span>
+              </div>
+            </div>
+            <div class="weapon-info">
+              <div class="weapon-title"><span class="w-name" id="weapon-name">PULSE REPEATER</span><span class="w-type" id="weapon-type">HITSCAN // RAPID</span></div>
+              <div class="ammo"><b id="ammo">32</b><span>/ <span id="ammo-max">32</span></span></div>
+            </div>
+            <div class="ammo-bar"><div id="ammo-fill"></div></div>
+          </div>
+        </div>
+
+        <!-- kill feed -->
+        <div id="kill-feed" class="kill-feed"></div>
+        <!-- toast messages -->
+        <div id="status-toast" class="status-toast"></div>
+
+        <!-- center banner -->
+        <div id="banner" class="banner">
+          <div class="banner-kicker" id="banner-kicker">ROUND 1</div>
+          <div class="banner-title" id="banner-title">FIGHT</div>
+          <div class="banner-sub" id="banner-sub">ELIMINATE YOUR RIVAL</div>
+        </div>
+      </section>
+
+      <!-- ============================ TOUCH CONTROLS ============================ -->
+      <div id="touch-ui" class="touch-ui hidden" aria-label="Touch controls">
+        <div id="joystick" class="joystick">
+          <div class="joy-base"><div class="joy-knob" id="joy-knob"></div></div>
+          <span class="touch-label">MOVE</span>
+        </div>
+        <div class="touch-actions">
+          <button id="t-ult" class="t-btn t-ult" aria-label="Ultimate"><svg><use href="#i-sun" /></svg><b>0%</b></button>
+          <button id="t-shift" class="t-btn t-ab" aria-label="Ability Shift"><svg id="t-shift-ico"><use href="#i-blink" /></svg><span>BLINK</span></button>
+          <button id="t-e" class="t-btn t-ab" aria-label="Ability E"><svg id="t-e-ico"><use href="#i-grenade" /></svg><span>GRENADE</span></button>
+          <button id="t-jump" class="t-btn t-small" aria-label="Jump"><svg><use href="#i-jump" /></svg><span>JUMP</span></button>
+          <button id="t-reload" class="t-btn t-small" aria-label="Reload"><svg><use href="#i-reload" /></svg><span>RELOAD</span></button>
+          <button id="t-fire" class="t-btn t-fire" aria-label="Fire"><span>FIRE</span></button>
+        </div>
+      </div>
+
+      <!-- ============================ PAUSE MENU ============================ -->
+      <div id="pause-menu" class="modal hidden" role="dialog" aria-modal="true" aria-label="Paused">
+        <div class="modal-panel pause-panel">
+          <div class="eyebrow"><span></span> SIMULATION PAUSED <span></span></div>
+          <h2 class="modal-title">PAUSED</h2>
+          <p class="modal-desc" id="pause-desc">Catch your breath. Your rival will wait.</p>
+          <div class="modal-actions">
+            <button id="resume-btn" class="btn-primary">RESUME DUEL</button>
+            <button id="restart-btn" class="btn-ghost">RESTART MATCH</button>
+            <button id="quit-btn" class="btn-ghost">CHANGE HERO</button>
+          </div>
+          <div class="controls-grid">
+            <div><kbd>W A S D</kbd><span>Move</span></div>
+            <div><kbd>MOUSE</kbd><span>Aim</span></div>
+            <div><kbd>LMB</kbd><span>Fire weapon</span></div>
+            <div><kbd>SHIFT</kbd><span>Mobility ability</span></div>
+            <div><kbd>E</kbd><span>Utility ability</span></div>
+            <div><kbd>Q</kbd><span>Ultimate (at 100%)</span></div>
+            <div><kbd>SPACE</kbd><span>Jump</span></div>
+            <div><kbd>R</kbd><span>Reload</span></div>
+            <div><kbd>ESC</kbd><span>Pause / release mouse</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================ MATCH RESULT ============================ -->
+      <div id="result" class="modal hidden" role="dialog" aria-modal="true" aria-label="Match result">
+        <div class="result-backdrop"></div>
+        <div class="result-inner">
+          <div class="eyebrow"><span></span> <span id="result-kicker">MATCH COMPLETE</span> <span></span></div>
+          <h2 class="result-title" id="result-title">VICTORY</h2>
+          <div class="result-sub" id="result-sub">FLawless execution in the Omega Deck</div>
+          <div class="result-score">
+            <div class="rs-side you"><span>YOU</span><b id="result-score-p">3</b></div>
+            <div class="rs-mid">FINAL</div>
+            <div class="rs-side them"><b id="result-score-e">1</b><span id="result-enemy-name">WARDEN</span></div>
+          </div>
+          <div class="result-stats">
+            <div><span>DAMAGE DEALT</span><b id="stat-dmg">0</b></div>
+            <div><span>ACCURACY</span><b id="stat-acc">0%</b></div>
+            <div><span>ELIMINATIONS</span><b id="stat-elim">0</b></div>
+            <div><span>ULTIMATES USED</span><b id="stat-ults">0</b></div>
+          </div>
+          <div class="result-actions">
+            <button id="rematch-btn" class="btn-primary">REMATCH</button>
+            <button id="change-hero-btn" class="btn-ghost">CHANGE HERO</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================ HOW TO PLAY ============================ -->
+      <div id="help-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="How to play">
+        <div class="modal-panel help-panel">
+          <button id="help-close" class="modal-x" aria-label="Close"><svg><use href="#i-close" /></svg></button>
+          <div class="eyebrow"><span></span> FIELD MANUAL <span></span></div>
+          <h2 class="modal-title small">HOW TO PLAY</h2>
+          <div class="help-cols">
+            <div>
+              <h3>THE DUEL</h3>
+              <p>It's a 1v1 showdown against an AI rival. First hero to <b>3 eliminations</b> wins the match. Each round lasts up to 60 seconds — if time runs out, the hero with the higher health percentage takes the round.</p>
+              <h3>HEALTH PACKS</h3>
+              <p>Grab the glowing green canisters at the north and south ends of the arena to restore <b>110 HP</b>. They recharge after a short delay.</p>
+              <h3>ULTIMATE</h3>
+              <p>Deal damage and survive to charge your ultimate to <b>100%</b>, then unleash it with <b>Q</b>.</p>
+            </div>
+            <div>
+              <h3>CONTROLS — KEYBOARD &amp; MOUSE</h3>
+              <div class="controls-grid compact">
+                <div><kbd>W A S D</kbd><span>Move</span></div>
+                <div><kbd>MOUSE</kbd><span>Aim</span></div>
+                <div><kbd>LMB</kbd><span>Fire</span></div>
+                <div><kbd>SHIFT</kbd><span>Blink / Seismic Slam</span></div>
+                <div><kbd>E</kbd><span>Arc Grenade / Aegis Barrier</span></div>
+                <div><kbd>Q</kbd><span>Ultimate</span></div>
+                <div><kbd>SPACE</kbd><span>Jump</span></div>
+                <div><kbd>R</kbd><span>Reload</span></div>
+                <div><kbd>ESC</kbd><span>Pause</span></div>
+              </div>
+              <h3>TOUCH CONTROLS</h3>
+              <p>On phones and tablets, use the left stick to move, drag on the right side of the screen to aim, and tap the on-screen buttons to fire, jump, reload and trigger abilities.</p>
+            </div>
+          </div>
+          <div class="help-tip"><b>TIP:</b> Use crates and pillars for cover, and use Blink or Seismic Slam to break your rival's aim.</div>
+        </div>
+      </div>
+
+      <div id="loading" class="loading"><div class="load-mark"><svg><use href="#i-bolt" /></svg></div><div class="load-text">INITIALIZING ARENA</div></div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
